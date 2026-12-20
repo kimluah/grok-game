@@ -3,67 +3,62 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Yard Rivals</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%238bc34a'/><circle cx='22' cy='34' r='12' fill='%23ffcc80'/><circle cx='42' cy='34' r='12' fill='%23a1887f'/><circle cx='18' cy='32' r='2' fill='%231b2430'/><circle cx='26' cy='32' r='2' fill='%231b2430'/><circle cx='38' cy='32' r='2' fill='%231b2430'/><circle cx='46' cy='32' r='2' fill='%231b2430'/></svg>" />
+    <title>Fishbone Fling</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ffcc80'/><circle cx='24' cy='30' r='12' fill='%23fb8c00'/><path d='M38 34c8-2 14 2 16 8' stroke='%23ffe0b2' stroke-width='4' fill='none'/><circle cx='54' cy='44' r='4' fill='%23ffe0b2'/></svg>" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <canvas id="game" aria-label="Yard Rivals game canvas"></canvas>
+    <canvas id="game" aria-label="Fishbone Fling game canvas"></canvas>
 
     <div id="hud" class="hud hidden">
-      <div class="hud-chip cat">
-        <span class="hud-label">Cat</span>
-        <strong id="cat-score">0</strong>
+      <div class="hud-chip">
+        <span class="hud-label">Hits</span>
+        <strong id="hits">0</strong>
+      </div>
+      <div class="hud-chip">
+        <span class="hud-label">Catches</span>
+        <strong id="catches">0</strong>
+      </div>
+      <div class="hud-chip">
+        <span class="hud-label">Ammo</span>
+        <strong id="ammo">Fish</strong>
       </div>
       <div class="hud-chip">
         <span class="hud-label">Time</span>
-        <strong id="timer">45</strong>
-      </div>
-      <div class="hud-chip dog">
-        <span class="hud-label">Dog</span>
-        <strong id="dog-score">0</strong>
+        <strong id="timer">50</strong>
       </div>
       <button id="mute" class="icon-btn" type="button">Sound on</button>
     </div>
 
     <div id="menu" class="overlay">
       <div class="panel">
-        <p class="eyebrow">Backyard rivalry</p>
-        <h1>Yard Rivals</h1>
-        <p class="lede">Cats pounce. Dogs bark. Grab fish and bones before the other side does.</p>
-        <div class="pick">
-          <button id="pick-cat" class="pick-btn selected" type="button">Play as Cat</button>
-          <button id="pick-dog" class="pick-btn" type="button">Play as Dog</button>
-        </div>
+        <p class="eyebrow">Cat throws, dog dodges</p>
+        <h1>Fishbone Fling</h1>
+        <p class="lede">Aim the cat, charge a throw, and hit the dog with fish or bones before it catches them.</p>
         <ul class="controls-help">
-          <li>Move with <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd></li>
-          <li>Jump with <kbd>↑</kbd>, <kbd>W</kbd>, or <kbd>Space</kbd></li>
-          <li>Special: <kbd>E</kbd> or the on-screen button — pounce for cats, bark for dogs</li>
+          <li>Aim with the mouse, drag, or <kbd>↑</kbd><kbd>↓</kbd></li>
+          <li>Hold click or <kbd>Space</kbd> to charge, release to throw</li>
+          <li><kbd>Q</kbd> or the Fish and Bone buttons switch ammo</li>
+          <li>A quick tap throws; hold longer for a stronger toss</li>
         </ul>
-        <button id="play" class="primary" type="button">Start match</button>
+        <button id="play" class="primary" type="button">Start flinging</button>
         <p class="back-link"><a href="../">All games</a></p>
       </div>
     </div>
 
     <div id="gameover" class="overlay hidden">
       <div class="panel">
-        <p class="eyebrow" id="result-kicker">Match over</p>
+        <p class="eyebrow" id="result-kicker">Round over</p>
         <h2 id="result-title">Cat wins</h2>
-        <p class="lede">Cat <strong id="final-cat">0</strong> · Dog <strong id="final-dog">0</strong></p>
-        <div class="pick">
-          <button id="rematch-cat" class="pick-btn" type="button">Play as Cat</button>
-          <button id="rematch-dog" class="pick-btn" type="button">Play as Dog</button>
-        </div>
-        <button id="retry" class="primary" type="button">Rematch</button>
+        <p class="lede">Hits <strong id="final-hits">0</strong> · Catches <strong id="final-catches">0</strong></p>
+        <button id="retry" class="primary" type="button">Throw again</button>
         <p class="back-link"><a href="../">All games</a></p>
       </div>
     </div>
 
     <div id="pad" class="pad hidden">
-      <button type="button" data-act="left" aria-label="Move left">◀</button>
-      <button type="button" data-act="right" aria-label="Move right">▶</button>
-      <button type="button" data-act="jump" aria-label="Jump">Jump</button>
-      <button type="button" data-act="special" aria-label="Special">Special</button>
+      <button type="button" data-act="fish">Fish</button>
+      <button type="button" data-act="bone">Bone</button>
     </div>
 
     <script src="game.js"></script>
