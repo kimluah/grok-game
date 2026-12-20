@@ -3,69 +3,1012 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Yard Rivals</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%238bc34a'/><circle cx='22' cy='34' r='12' fill='%23ffcc80'/><circle cx='42' cy='34' r='12' fill='%23a1887f'/><circle cx='18' cy='32' r='2' fill='%231b2430'/><circle cx='26' cy='32' r='2' fill='%231b2430'/><circle cx='38' cy='32' r='2' fill='%231b2430'/><circle cx='46' cy='32' r='2' fill='%231b2430'/></svg>" />
-    <link rel="stylesheet" href="style.css" />
+    <title>Cat vs. Dog: Backyard Brawl</title>
+    <style>
+      :root {
+        --ink: #1d2430;
+        --paper: #fff8ea;
+        --accent: #ffb703;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #7ec8f0;
+        color: var(--paper);
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        touch-action: none;
+        user-select: none;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: rgba(18, 32, 28, 0.42);
+      }
+
+      .overlay.hidden,
+      .hud.hidden,
+      .wind.hidden,
+      .ammo.hidden,
+      .hint.hidden,
+      .icon-btn.hidden { display: none; }
+
+      .panel {
+        width: min(420px, 100%);
+        padding: 22px 20px 18px;
+        border-radius: 24px;
+        background: rgba(255, 248, 234, 0.96);
+        color: var(--ink);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+        text-align: center;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 12px;
+        color: #8a5a00;
+      }
+
+      h1, h2 { margin: 0 0 8px; line-height: 1; }
+      h1 { font-size: clamp(28px, 7vw, 40px); }
+      h2 { font-size: clamp(28px, 7vw, 38px); }
+
+      .lede { margin: 0 0 16px; color: #314152; }
+
+      .actions { display: grid; gap: 10px; }
+
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 16px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .primary { background: var(--accent); color: #3d2a00; }
+      .secondary { background: #1d2430; color: var(--paper); }
+
+      .hud {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        pointer-events: none;
+      }
+
+      #mute {
+        position: fixed;
+        left: 10px;
+        bottom: 12px;
+      }
+
+      .chip, .icon-btn {
+        pointer-events: auto;
+        background: rgba(18, 28, 22, 0.78);
+        border: 2px solid rgba(255, 248, 234, 0.18);
+        border-radius: 16px;
+        padding: 8px 12px;
+        color: var(--paper);
+      }
+
+      .chip { min-width: 92px; }
+      .chip span { display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+      .chip strong { font-size: 18px; }
+
+      .wind {
+        position: fixed;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        pointer-events: none;
+        background: rgba(18, 28, 22, 0.78);
+        border: 2px solid rgba(255, 248, 234, 0.18);
+        border-radius: 16px;
+        padding: 8px 14px;
+        min-width: 120px;
+      }
+
+      .wind span { display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+      .wind strong { font-size: 18px; }
+
+      .ammo {
+        position: fixed;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 8px;
+      }
+
+      .ammo button {
+        min-width: 108px;
+        background: rgba(18, 28, 22, 0.82);
+        color: var(--paper);
+      }
+
+      .ammo button.active { background: var(--accent); color: #3d2a00; }
+
+      .hint {
+        position: fixed;
+        left: 50%;
+        bottom: 62px;
+        transform: translateX(-50%);
+        margin: 0;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(18, 28, 22, 0.62);
+        font-size: 13px;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 640px) {
+        .chip { min-width: 74px; padding: 6px 8px; }
+        .chip strong, .wind strong { font-size: 15px; }
+        .hint { font-size: 12px; bottom: 108px; }
+        .ammo button { min-width: 92px; padding: 10px 12px; }
+        #mute { left: auto; right: 10px; bottom: 64px; }
+      }
+    </style>
   </head>
   <body>
-    <canvas id="game" aria-label="Yard Rivals game canvas"></canvas>
+    <canvas id="game" aria-label="Cat vs Dog Backyard Brawl"></canvas>
 
-    <div id="hud" class="hud hidden">
-      <div class="hud-chip cat">
-        <span class="hud-label">Cat</span>
-        <strong id="cat-score">0</strong>
-      </div>
-      <div class="hud-chip">
-        <span class="hud-label">Time</span>
-        <strong id="timer">45</strong>
-      </div>
-      <div class="hud-chip dog">
-        <span class="hud-label">Dog</span>
-        <strong id="dog-score">0</strong>
-      </div>
-      <button id="mute" class="icon-btn" type="button">Sound on</button>
+      <div id="hud" class="hud hidden">
+      <div class="chip"><span>Cat</span><strong id="cat-hp">100</strong></div>
+      <div class="chip" style="text-align:right"><span>Dog</span><strong id="dog-hp">100</strong></div>
+    </div>
+    <button id="mute" class="icon-btn hidden" type="button">Sound on</button>
+
+    <div id="wind" class="wind hidden">
+      <span>Wind</span>
+      <strong id="wind-label">→ 0</strong>
+    </div>
+
+    <p id="hint" class="hint hidden">Drag to aim and set power, then release</p>
+
+    <div id="ammo" class="ammo hidden">
+      <button id="ammo-a" type="button"></button>
+      <button id="ammo-b" type="button"></button>
     </div>
 
     <div id="menu" class="overlay">
       <div class="panel">
-        <p class="eyebrow">Backyard rivalry</p>
-        <h1>Yard Rivals</h1>
-        <p class="lede">Cats pounce. Dogs bark. Grab fish and bones before the other side does.</p>
-        <div class="pick">
-          <button id="pick-cat" class="pick-btn selected" type="button">Play as Cat</button>
-          <button id="pick-dog" class="pick-btn" type="button">Play as Dog</button>
+        <p class="eyebrow">Suburban backyard</p>
+        <h1>Cat vs. Dog: Backyard Brawl</h1>
+        <p class="lede">Take turns lobbing shots over the fence. Drag to aim, release to throw, and watch the wind.</p>
+        <div class="actions">
+          <button id="one" class="primary" type="button">1 Player (vs. AI)</button>
+          <button id="two" class="secondary" type="button">2 Players (Pass &amp; Play)</button>
         </div>
-        <ul class="controls-help">
-          <li>Move with <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd></li>
-          <li>Jump with <kbd>↑</kbd>, <kbd>W</kbd>, or <kbd>Space</kbd></li>
-          <li>Special: <kbd>E</kbd> or the on-screen button — pounce for cats, bark for dogs</li>
-        </ul>
-        <button id="play" class="primary" type="button">Start match</button>
-        <p class="back-link"><a href="../">All games</a></p>
+      </div>
+    </div>
+
+    <div id="pass" class="overlay hidden">
+      <div class="panel">
+        <p class="eyebrow">Pass and play</p>
+        <h2 id="pass-title">Dog's turn</h2>
+        <p class="lede">Hand the device over, then tap to throw.</p>
+        <button id="pass-go" class="primary" type="button">Ready</button>
       </div>
     </div>
 
     <div id="gameover" class="overlay hidden">
       <div class="panel">
-        <p class="eyebrow" id="result-kicker">Match over</p>
+        <p class="eyebrow">Game over</p>
         <h2 id="result-title">Cat wins</h2>
-        <p class="lede">Cat <strong id="final-cat">0</strong> · Dog <strong id="final-dog">0</strong></p>
-        <div class="pick">
-          <button id="rematch-cat" class="pick-btn" type="button">Play as Cat</button>
-          <button id="rematch-dog" class="pick-btn" type="button">Play as Dog</button>
+        <p class="lede" id="result-copy">The dog is out of the brawl.</p>
+        <div class="actions">
+          <button id="again" class="primary" type="button">Play Again</button>
+          <button id="menu-back" class="secondary" type="button">Menu</button>
         </div>
-        <button id="retry" class="primary" type="button">Rematch</button>
-        <p class="back-link"><a href="../">All games</a></p>
       </div>
     </div>
 
-    <div id="pad" class="pad hidden">
-      <button type="button" data-act="left" aria-label="Move left">◀</button>
-      <button type="button" data-act="right" aria-label="Move right">▶</button>
-      <button type="button" data-act="jump" aria-label="Jump">Jump</button>
-      <button type="button" data-act="special" aria-label="Special">Special</button>
-    </div>
+    <script>
+      (() => {
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+        const menu = document.getElementById("menu");
+        const pass = document.getElementById("pass");
+        const gameover = document.getElementById("gameover");
+        const hud = document.getElementById("hud");
+        const windBox = document.getElementById("wind");
+        const ammoBar = document.getElementById("ammo");
+        const hint = document.getElementById("hint");
+        const catHpEl = document.getElementById("cat-hp");
+        const dogHpEl = document.getElementById("dog-hp");
+        const windLabel = document.getElementById("wind-label");
+        const ammoA = document.getElementById("ammo-a");
+        const ammoB = document.getElementById("ammo-b");
+        const muteBtn = document.getElementById("mute");
+        const resultTitle = document.getElementById("result-title");
+        const resultCopy = document.getElementById("result-copy");
+        const passTitle = document.getElementById("pass-title");
 
-    <script src="game.js"></script>
+        const GRAVITY = 980;
+        const state = {
+          mode: "menu",
+          players: 1,
+          turn: "cat",
+          wind: 0,
+          muted: false,
+          aiming: false,
+          dragStart: null,
+          dragNow: null,
+          shot: null,
+          banner: "",
+          bannerTime: 0,
+          cat: makeFighter("cat"),
+          dog: makeFighter("dog"),
+          particles: [],
+          floats: [],
+        };
+
+        let viewW = 0;
+        let viewH = 0;
+        let groundY = 0;
+        let fence = { x: 0, w: 0, top: 0 };
+        let audioCtx = null;
+        let lastTs = 0;
+        let aiTimer = 0;
+
+        function makeFighter(kind) {
+          return { kind, x: 0, y: 0, hp: 100, hurt: 0, ammo: kind === "cat" ? "fishbone" : "tennis" };
+        }
+
+        function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          viewW = window.innerWidth;
+          viewH = window.innerHeight;
+          canvas.width = Math.floor(viewW * dpr);
+          canvas.height = Math.floor(viewH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          groundY = viewH * 0.8;
+          fence.w = Math.max(22, viewW * 0.03);
+          fence.x = viewW * 0.5 - fence.w / 2;
+          fence.top = groundY - Math.min(168, viewH * 0.26);
+          state.cat.x = viewW * 0.16;
+          state.dog.x = viewW * 0.84;
+          state.cat.y = groundY;
+          state.dog.y = groundY;
+        }
+
+        function show(el, on) { el.classList.toggle("hidden", !on); }
+
+        function setChrome(playing) {
+          show(hud, playing);
+          show(windBox, playing);
+          show(ammoBar, playing);
+          show(hint, playing);
+          show(muteBtn, playing);
+        }
+
+        function rollWind() {
+          state.wind = Math.round((Math.random() * 10 - 5) * 10) / 10;
+          if (Math.abs(state.wind) < 0.4) state.wind = 0;
+          const dir = state.wind === 0 ? "·" : state.wind > 0 ? "→" : "←";
+          windLabel.textContent = dir + " " + Math.abs(state.wind).toFixed(1);
+        }
+
+        function ammoNames(kind) {
+          return kind === "cat" ? ["Fishbone", "Yarn"] : ["Tennis", "Bone"];
+        }
+
+        function ammoKeys(kind) {
+          return kind === "cat" ? ["fishbone", "yarn"] : ["tennis", "bone"];
+        }
+
+        function refreshAmmo() {
+          const fighter = state[state.turn];
+          const names = ammoNames(fighter.kind);
+          const keys = ammoKeys(fighter.kind);
+          ammoA.textContent = names[0];
+          ammoB.textContent = names[1];
+          ammoA.classList.toggle("active", fighter.ammo === keys[0]);
+          ammoB.classList.toggle("active", fighter.ammo === keys[1]);
+          catHpEl.textContent = String(Math.max(0, state.cat.hp));
+          dogHpEl.textContent = String(Math.max(0, state.dog.hp));
+        }
+
+        function ensureAudio() {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        }
+
+        function tone(freq, dur, type, gain, slide) {
+          if (state.muted) return;
+          ensureAudio();
+          const osc = audioCtx.createOscillator();
+          const amp = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          if (slide) osc.frequency.exponentialRampToValueAtTime(slide, audioCtx.currentTime + dur);
+          amp.gain.setValueAtTime(gain, audioCtx.currentTime);
+          amp.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(amp).connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        }
+
+        function noise(dur, gain, freq) {
+          if (state.muted) return;
+          ensureAudio();
+          const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+          const src = audioCtx.createBufferSource();
+          const filter = audioCtx.createBiquadFilter();
+          const amp = audioCtx.createGain();
+          src.buffer = buffer;
+          filter.type = "bandpass";
+          filter.frequency.value = freq;
+          amp.gain.setValueAtTime(gain, audioCtx.currentTime);
+          amp.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          src.connect(filter).connect(amp).connect(audioCtx.destination);
+          src.start();
+        }
+
+        function sfx(name) {
+          if (name === "throw") { noise(0.18, 0.08, 900); tone(420, 0.16, "sine", 0.03, 180); }
+          if (name === "hit") { tone(140, 0.16, "square", 0.05, 70); noise(0.12, 0.06, 240); }
+          if (name === "fence") { tone(180, 0.1, "triangle", 0.04, 90); }
+          if (name === "meow") { tone(620, 0.22, "sine", 0.05, 380); tone(480, 0.18, "triangle", 0.03, 300); }
+          if (name === "bark") { tone(180, 0.12, "square", 0.05, 120); noise(0.1, 0.05, 500); }
+        }
+
+        function startMatch(players) {
+          ensureAudio();
+          state.players = players;
+          state.mode = "play";
+          state.turn = "cat";
+          state.shot = null;
+          state.aiming = false;
+          state.cat = makeFighter("cat");
+          state.dog = makeFighter("dog");
+          state.particles = [];
+          state.floats = [];
+          resize();
+          rollWind();
+          refreshAmmo();
+          menu.classList.add("hidden");
+          pass.classList.add("hidden");
+          gameover.classList.add("hidden");
+          setChrome(true);
+          hint.textContent = "Cat's turn · drag to aim, release to throw";
+        }
+
+        function humanTurn() {
+          if (state.mode !== "play" || state.shot) return false;
+          if (state.players === 1 && state.turn === "dog") return false;
+          return true;
+        }
+
+        function aimVector() {
+          if (!state.dragStart || !state.dragNow) return null;
+          let dx = state.dragNow.x - state.dragStart.x;
+          let dy = state.dragNow.y - state.dragStart.y;
+          const len = Math.hypot(dx, dy);
+          if (len < 12) return null;
+          if (state.turn === "cat" && dx < 8) dx = 8;
+          if (state.turn === "dog" && dx > -8) dx = -8;
+          if (dy > -8) dy = -8;
+          const power = clamp(len / Math.min(190, viewW * 0.28), 0.18, 1);
+          const angle = Math.atan2(dy, dx);
+          const speed = 420 + power * 620;
+          return { angle, power, speed, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
+        }
+
+        function muzzle(fighter) {
+          const dir = fighter.kind === "cat" ? 1 : -1;
+          return { x: fighter.x + dir * 28, y: fighter.y - 46 };
+        }
+
+        function throwShot(vx, vy, kind) {
+          const fighter = state[state.turn];
+          const start = muzzle(fighter);
+          state.shot = { x: start.x, y: start.y, vx, vy, kind, spin: 0 };
+          state.aiming = false;
+          state.dragStart = null;
+          state.dragNow = null;
+          sfx("throw");
+          hint.textContent = "Shot in the air";
+        }
+
+        function burst(x, y, color) {
+          for (let i = 0; i < 12; i += 1) {
+            state.particles.push({
+              x, y,
+              vx: (Math.random() - 0.5) * 220,
+              vy: -Math.random() * 180,
+              life: 0.45,
+              color,
+            });
+          }
+        }
+
+        function floatText(x, y, text, color) {
+          state.floats.push({ x, y, text, color, life: 0.9 });
+        }
+
+        function hitBoxes(fighter) {
+          return {
+            head: { x: fighter.x + (fighter.kind === "dog" ? 14 : 2), y: fighter.y - 52, r: 22 },
+            body: { x: fighter.x, y: fighter.y - 26, r: 34 },
+          };
+        }
+
+        function hitsCircle(shot, box) {
+          return Math.hypot(shot.x - box.x, shot.y - box.y) <= box.r + 12;
+        }
+
+        function hitsFence(shot) {
+          return shot.x > fence.x - 30 && shot.x < fence.x + fence.w + 30 && shot.y > fence.top - 8 && shot.y < groundY;
+        }
+
+        function applyHit(target, head) {
+          const dmg = head ? 35 : 20;
+          target.hp = Math.max(0, target.hp - dmg);
+          target.hurt = 0.8;
+          sfx("hit");
+          sfx(target.kind === "cat" ? "meow" : "bark");
+          floatText(target.x, target.y - 88, head ? "Headshot -35" : "Hit -20", head ? "#ff8a65" : "#ffe082");
+          burst(target.x, target.y - 40, head ? "#ff8a65" : "#ffe082");
+          refreshAmmo();
+        }
+
+        function endShot() {
+          state.shot = null;
+          if (state.cat.hp <= 0 || state.dog.hp <= 0) {
+            finishMatch();
+            return;
+          }
+          state.turn = state.turn === "cat" ? "dog" : "cat";
+          rollWind();
+          refreshAmmo();
+          if (state.players === 2) {
+            state.mode = "pass";
+            passTitle.textContent = state.turn === "cat" ? "Cat's turn" : "Dog's turn";
+            hint.textContent = "Pass the device";
+            pass.classList.remove("hidden");
+            setChrome(true);
+            return;
+          }
+          state.mode = "play";
+          if (state.turn === "dog") {
+            hint.textContent = "Dog is aiming";
+            aiTimer = 0.7;
+          } else {
+            hint.textContent = "Cat's turn · drag to aim, release to throw";
+          }
+        }
+
+        function finishMatch() {
+          state.mode = "over";
+          setChrome(false);
+          const catWon = state.dog.hp <= 0;
+          resultTitle.textContent = catWon ? "Cat wins" : "Dog wins";
+          resultCopy.textContent = catWon ? "The dog is out of the brawl." : "The cat is out of the brawl.";
+          gameover.classList.remove("hidden");
+          sfx(catWon ? "meow" : "bark");
+        }
+
+        function simulate(vx, vy, from) {
+          let x = from.x;
+          let y = from.y;
+          let sx = vx;
+          let sy = vy;
+          const target = state.turn === "cat" ? state.dog : state.cat;
+          const boxes = hitBoxes(target);
+          const step = 1 / 60;
+          for (let i = 0; i < 240; i += 1) {
+            sy += GRAVITY * step;
+            sx += state.wind * 28 * step;
+            x += sx * step;
+            y += sy * step;
+            if (x > fence.x - 30 && x < fence.x + fence.w + 30 && y > fence.top - 8 && y < groundY) return { hit: false, fence: true };
+            if (Math.hypot(x - boxes.head.x, y - boxes.head.y) <= boxes.head.r + 12) return { hit: true, head: true };
+            if (Math.hypot(x - boxes.body.x, y - boxes.body.y) <= boxes.body.r + 12) return { hit: true, head: false };
+            if (y > groundY + 8 || x < -20 || x > viewW + 20) return { hit: false };
+          }
+          return { hit: false };
+        }
+
+        function aiThrow() {
+          const from = muzzle(state.dog);
+          let best = null;
+          for (let a = 0; a < 18; a += 1) {
+            const angle = Math.PI + 0.35 + a * 0.045;
+            for (let p = 0; p < 10; p += 1) {
+              const speed = 460 + p * 62;
+              const vx = Math.cos(angle) * speed;
+              const vy = Math.sin(angle) * speed;
+              const result = simulate(vx, vy, from);
+              if (result.hit) {
+                const score = (result.head ? 3 : 2) - Math.abs(speed - 760) / 800;
+                if (!best || score > best.score) best = { vx, vy, score };
+              }
+            }
+          }
+          const miss = Math.random() < 0.42;
+          if (!best || miss) {
+            const angle = Math.PI + 0.55 + Math.random() * 0.35;
+            const speed = 520 + Math.random() * 280;
+            throwShot(Math.cos(angle) * speed, Math.sin(angle) * speed, state.dog.ammo);
+            return;
+          }
+          const wobble = (Math.random() - 0.5) * 0.08;
+          const speed = Math.hypot(best.vx, best.vy) * (0.96 + Math.random() * 0.06);
+          const angle = Math.atan2(best.vy, best.vx) + wobble;
+          state.dog.ammo = Math.random() < 0.5 ? "tennis" : "bone";
+          throwShot(Math.cos(angle) * speed, Math.sin(angle) * speed, state.dog.ammo);
+        }
+
+        function updateShot(dt) {
+          const shot = state.shot;
+          if (!shot) return;
+          shot.accum = (shot.accum || 0) + dt;
+          const slice = 1 / 60;
+          while (shot.accum >= slice) {
+            shot.accum -= slice;
+            shot.vy += GRAVITY * slice;
+            shot.vx += state.wind * 28 * slice;
+            shot.x += shot.vx * slice;
+            shot.y += shot.vy * slice;
+            shot.spin += slice * 10;
+            const target = state.turn === "cat" ? state.dog : state.cat;
+            const boxes = hitBoxes(target);
+            if (hitsCircle(shot, boxes.head)) {
+              applyHit(target, true);
+              endShot();
+              return;
+            }
+            if (hitsCircle(shot, boxes.body)) {
+              applyHit(target, false);
+              endShot();
+              return;
+            }
+            if (hitsFence(shot)) {
+              burst(shot.x, shot.y, "#d7b48a");
+              sfx("fence");
+              floatText(shot.x, shot.y - 16, "Fence", "#fff8ea");
+              endShot();
+              return;
+            }
+            if (shot.y > groundY + 6 || shot.x < -30 || shot.x > viewW + 30) {
+              burst(shot.x, Math.min(shot.y, groundY), "#c5e1a5");
+              endShot();
+              return;
+            }
+          }
+        }
+
+        function update(dt) {
+          state.cat.hurt = Math.max(0, state.cat.hurt - dt);
+          state.dog.hurt = Math.max(0, state.dog.hurt - dt);
+          state.particles = state.particles.filter((p) => {
+            p.life -= dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 420 * dt;
+            return p.life > 0;
+          });
+          state.floats = state.floats.filter((f) => {
+            f.life -= dt;
+            f.y -= 28 * dt;
+            return f.life > 0;
+          });
+          if (state.mode === "play" && state.shot) updateShot(dt);
+          if (state.mode === "play" && !state.shot && state.players === 1 && state.turn === "dog") {
+            aiTimer -= dt;
+            if (aiTimer <= 0) aiThrow();
+          }
+        }
+
+        function drawBackground() {
+          const sky = ctx.createLinearGradient(0, 0, 0, viewH);
+          sky.addColorStop(0, "#7ec8f0");
+          sky.addColorStop(0.62, "#d7f0c2");
+          sky.addColorStop(1, "#8bc34a");
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, viewW, viewH);
+          ctx.fillStyle = "#ffe082";
+          ctx.beginPath();
+          ctx.arc(viewW * 0.82, 78, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          cloud(viewW * 0.22, 86, 1);
+          cloud(viewW * 0.58, 64, 0.8);
+          ctx.fillStyle = "#efe6d2";
+          ctx.fillRect(viewW * 0.04, groundY - 92, 70, 92);
+          ctx.fillStyle = "#c62828";
+          ctx.beginPath();
+          ctx.moveTo(viewW * 0.02, groundY - 92);
+          ctx.lineTo(viewW * 0.04 + 35, groundY - 128);
+          ctx.lineTo(viewW * 0.04 + 78, groundY - 92);
+          ctx.fill();
+          ctx.fillStyle = "#6d4c41";
+          ctx.fillRect(viewW * 0.04 + 28, groundY - 36, 16, 36);
+          ctx.fillStyle = "#689f38";
+          ctx.fillRect(0, groundY, viewW, viewH - groundY);
+          ctx.fillStyle = "#7cb342";
+          ctx.fillRect(0, groundY, viewW, 10);
+        }
+
+        function cloud(x, y, s) {
+          ctx.beginPath();
+          ctx.arc(x, y, 16 * s, 0, Math.PI * 2);
+          ctx.arc(x + 18 * s, y - 6 * s, 14 * s, 0, Math.PI * 2);
+          ctx.arc(x + 34 * s, y, 16 * s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function drawFence() {
+          const left = fence.x - 28;
+          const width = fence.w + 56;
+          ctx.fillStyle = "#a1887f";
+          for (let x = left; x < left + width; x += 12) {
+            ctx.fillRect(x, fence.top, 8, groundY - fence.top);
+            ctx.beginPath();
+            ctx.moveTo(x, fence.top);
+            ctx.lineTo(x + 4, fence.top - 10);
+            ctx.lineTo(x + 8, fence.top);
+            ctx.fill();
+          }
+          ctx.fillStyle = "#6d4c41";
+          ctx.fillRect(left - 4, fence.top + 22, width + 8, 9);
+          ctx.fillRect(left - 4, fence.top + 58, width + 8, 9);
+          ctx.fillRect(left - 4, groundY - 26, width + 8, 9);
+        }
+
+        function drawHealth(fighter) {
+          const w = 64;
+          const x = fighter.x - w / 2;
+          const y = fighter.y - 98;
+          ctx.fillStyle = "rgba(20,24,20,0.55)";
+          ctx.fillRect(x, y, w, 8);
+          ctx.fillStyle = fighter.hp > 40 ? "#66bb6a" : "#ef5350";
+          ctx.fillRect(x, y, w * (fighter.hp / 100), 8);
+        }
+
+        function drawCat() {
+          const c = state.cat;
+          const hurt = c.hurt > 0;
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.fillStyle = "#ffb74d";
+          ctx.beginPath();
+          ctx.ellipse(-2, -22, 20, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(2, -46, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-12, -56);
+          ctx.lineTo(-16, -76);
+          ctx.lineTo(0, -60);
+          ctx.moveTo(6, -60);
+          ctx.lineTo(16, -76);
+          ctx.lineTo(18, -54);
+          ctx.fill();
+          ctx.fillStyle = "#ffe0b2";
+          ctx.beginPath();
+          ctx.ellipse(2, -40, 10, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ffb74d";
+          ctx.lineWidth = 6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-18, -16);
+          ctx.quadraticCurveTo(-42, -8, -34, -36);
+          ctx.stroke();
+          ctx.fillStyle = "#1d2430";
+          if (hurt) {
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#1d2430";
+            ctx.beginPath();
+            ctx.moveTo(-8, -52);
+            ctx.lineTo(-2, -46);
+            ctx.moveTo(-2, -52);
+            ctx.lineTo(-8, -46);
+            ctx.moveTo(6, -52);
+            ctx.lineTo(12, -46);
+            ctx.moveTo(12, -52);
+            ctx.lineTo(6, -46);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(-5, -49, 2.8, 0, Math.PI * 2);
+            ctx.arc(9, -49, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = "#ef6c00";
+          ctx.beginPath();
+          ctx.moveTo(2, -42);
+          ctx.lineTo(-1, -38);
+          ctx.lineTo(5, -38);
+          ctx.fill();
+          ctx.strokeStyle = "#1d2430";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          if (hurt) ctx.arc(2, -34, 5, 0.2, Math.PI - 0.2);
+          else {
+            ctx.moveTo(2, -37);
+            ctx.quadraticCurveTo(-2, -33, -6, -36);
+            ctx.moveTo(2, -37);
+            ctx.quadraticCurveTo(6, -33, 10, -36);
+          }
+          ctx.stroke();
+          ctx.restore();
+          drawHealth(c);
+        }
+
+        function drawDog() {
+          const d = state.dog;
+          const hurt = d.hurt > 0;
+          ctx.save();
+          ctx.translate(d.x, d.y);
+          ctx.fillStyle = "#a1887f";
+          ctx.beginPath();
+          ctx.ellipse(-2, -22, 24, 18, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(16, -44, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#6d4c41";
+          ctx.beginPath();
+          ctx.ellipse(6, -50, 7, 14, -0.5, 0, Math.PI * 2);
+          ctx.ellipse(26, -48, 7, 14, 0.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#d7ccc8";
+          ctx.beginPath();
+          ctx.ellipse(28, -38, 10, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#3e2723";
+          ctx.beginPath();
+          ctx.ellipse(36, -38, 4, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#a1887f";
+          ctx.lineWidth = 6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-22, -18);
+          ctx.quadraticCurveTo(-40, -28, -34, -8);
+          ctx.stroke();
+          if (hurt) {
+            ctx.strokeStyle = "#1d2430";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(12, -50);
+            ctx.lineTo(18, -44);
+            ctx.moveTo(18, -50);
+            ctx.lineTo(12, -44);
+            ctx.moveTo(22, -50);
+            ctx.lineTo(28, -44);
+            ctx.moveTo(28, -50);
+            ctx.lineTo(22, -44);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(24, -32, 4, 0.15, Math.PI - 0.15);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = "#1d2430";
+            ctx.beginPath();
+            ctx.arc(14, -47, 2.6, 0, Math.PI * 2);
+            ctx.arc(24, -47, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#1d2430";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(26, -34, 4, 0.1, Math.PI - 0.2);
+            ctx.stroke();
+          }
+          ctx.restore();
+          drawHealth(d);
+        }
+
+        function drawProjectile(shot, preview) {
+          ctx.save();
+          ctx.translate(shot.x, shot.y);
+          ctx.rotate(shot.spin || 0);
+          if (shot.kind === "yarn") {
+            ctx.fillStyle = "#f48fb1";
+            ctx.beginPath();
+            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#fce4ec";
+            ctx.beginPath();
+            ctx.arc(0, 0, 5, 0.2, 2.4);
+            ctx.stroke();
+          } else if (shot.kind === "tennis") {
+            ctx.fillStyle = "#d4e157";
+            ctx.beginPath();
+            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#fffde7";
+            ctx.beginPath();
+            ctx.arc(-1, 0, 5, -0.8, 0.8);
+            ctx.stroke();
+          } else if (shot.kind === "bone") {
+            ctx.fillStyle = "#fff8ea";
+            ctx.fillRect(-8, -3, 16, 6);
+            ctx.beginPath();
+            ctx.arc(-8, -3, 3.5, 0, Math.PI * 2);
+            ctx.arc(-8, 3, 3.5, 0, Math.PI * 2);
+            ctx.arc(8, -3, 3.5, 0, Math.PI * 2);
+            ctx.arc(8, 3, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = "#fff8ea";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-8, 0);
+            ctx.lineTo(8, 0);
+            ctx.moveTo(-2, -4);
+            ctx.lineTo(-2, 4);
+            ctx.moveTo(2, -4);
+            ctx.lineTo(2, 4);
+            ctx.stroke();
+            ctx.fillStyle = "#fff8ea";
+            ctx.beginPath();
+            ctx.moveTo(8, 0);
+            ctx.lineTo(13, -4);
+            ctx.lineTo(13, 4);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function drawPreview() {
+          const aim = aimVector();
+          if (!aim || !humanTurn()) return;
+          const start = muzzle(state[state.turn]);
+          let x = start.x;
+          let y = start.y;
+          let vx = aim.vx;
+          let vy = aim.vy;
+          const step = 1 / 60;
+          ctx.fillStyle = "rgba(255,248,234,0.92)";
+          for (let i = 0; i < 180; i += 1) {
+            vy += GRAVITY * step;
+            vx += state.wind * 28 * step;
+            x += vx * step;
+            y += vy * step;
+            if (y > groundY || (x > fence.x - 30 && x < fence.x + fence.w + 30 && y > fence.top - 8)) break;
+            if (i % 4 !== 0) continue;
+            ctx.beginPath();
+            ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.strokeStyle = "rgba(255,248,234,0.7)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(state.dragStart.x, state.dragStart.y);
+          ctx.lineTo(state.dragNow.x, state.dragNow.y);
+          ctx.stroke();
+        }
+
+        function draw() {
+          drawBackground();
+          drawFence();
+          drawCat();
+          drawDog();
+          if (state.aiming) drawPreview();
+          if (state.shot) drawProjectile(state.shot);
+          for (const p of state.particles) {
+            ctx.globalAlpha = Math.max(0, p.life * 2);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, 4, 4);
+            ctx.globalAlpha = 1;
+          }
+          ctx.font = "700 16px Trebuchet MS, sans-serif";
+          ctx.textAlign = "center";
+          for (const f of state.floats) {
+            ctx.globalAlpha = Math.max(0, f.life);
+            ctx.fillStyle = f.color;
+            ctx.fillText(f.text, f.x, f.y);
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        function frame(ts) {
+          const dt = Math.min(0.033, (ts - lastTs) / 1000 || 0.016);
+          lastTs = ts;
+          update(dt);
+          draw();
+          requestAnimationFrame(frame);
+        }
+
+        function pointerPos(e) {
+          const rect = canvas.getBoundingClientRect();
+          return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+          if (!humanTurn()) return;
+          canvas.setPointerCapture(e.pointerId);
+          state.aiming = true;
+          state.dragStart = pointerPos(e);
+          state.dragNow = state.dragStart;
+        });
+        canvas.addEventListener("pointermove", (e) => {
+          if (!state.aiming) return;
+          state.dragNow = pointerPos(e);
+        });
+        function releaseThrow() {
+          if (!state.aiming) return;
+          const aim = aimVector();
+          state.aiming = false;
+          if (!aim) {
+            state.dragStart = null;
+            state.dragNow = null;
+            return;
+          }
+          throwShot(aim.vx, aim.vy, state[state.turn].ammo);
+        }
+        canvas.addEventListener("pointerup", releaseThrow);
+        canvas.addEventListener("pointercancel", () => {
+          state.aiming = false;
+          state.dragStart = null;
+          state.dragNow = null;
+        });
+
+        ammoA.addEventListener("click", () => {
+          if (!humanTurn()) return;
+          state[state.turn].ammo = ammoKeys(state.turn)[0];
+          refreshAmmo();
+        });
+        ammoB.addEventListener("click", () => {
+          if (!humanTurn()) return;
+          state[state.turn].ammo = ammoKeys(state.turn)[1];
+          refreshAmmo();
+        });
+        muteBtn.addEventListener("click", () => {
+          state.muted = !state.muted;
+          muteBtn.textContent = state.muted ? "Sound off" : "Sound on";
+        });
+        document.getElementById("one").addEventListener("click", () => startMatch(1));
+        document.getElementById("two").addEventListener("click", () => startMatch(2));
+        document.getElementById("pass-go").addEventListener("click", () => {
+          pass.classList.add("hidden");
+          state.mode = "play";
+          hint.textContent = (state.turn === "cat" ? "Cat" : "Dog") + "'s turn · drag to aim, release to throw";
+        });
+        document.getElementById("again").addEventListener("click", () => startMatch(state.players));
+        document.getElementById("menu-back").addEventListener("click", () => {
+          state.mode = "menu";
+          gameover.classList.add("hidden");
+          menu.classList.remove("hidden");
+          setChrome(false);
+        });
+
+        window.addEventListener("resize", resize);
+        resize();
+        requestAnimationFrame(frame);
+      })();
+    </script>
   </body>
 </html>
