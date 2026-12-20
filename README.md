@@ -5,6 +5,7 @@ A small collection of browser games.
 ## Games
 
 - [Crossy Road](crossy-road/) — hop across roads, rivers, and train tracks
+- [Dewdrop](dewdrop/) — climb a dawn garden by bouncing across living leaves
 
 ## Play locally
 

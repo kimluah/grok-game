@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Dewdrop</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%237ec8e3'/><ellipse cx='32' cy='36' rx='16' ry='18' fill='%23b3e5fc'/><ellipse cx='26' cy='30' rx='5' ry='7' fill='%23ffffff' opacity='.7'/><circle cx='27' cy='36' r='2.2' fill='%231b2430'/><circle cx='37' cy='36' r='2.2' fill='%231b2430'/></svg>" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Dewdrop game canvas"></canvas>
+
+    <div id="hud" class="hud hidden">
+      <div class="hud-chip">
+        <span class="hud-label">Height</span>
+        <strong id="score">0</strong>
+      </div>
+      <div class="hud-chip">
+        <span class="hud-label">Best</span>
+        <strong id="best">0</strong>
+      </div>
+      <div class="hud-chip dew-chip">
+        <span class="hud-label">Dew</span>
+        <strong id="dew">0/5</strong>
+        <div class="dew-bar"><span id="dew-fill"></span></div>
+      </div>
+      <button id="mute" class="icon-btn" type="button">Sound on</button>
+    </div>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">Dawn garden climber</p>
+        <h1>Dewdrop</h1>
+        <p class="lede">Bounce up living leaves, collect dew, and spend a full meter on a sunburst leap.</p>
+        <ul class="controls-help">
+          <li>Steer with <kbd>←</kbd><kbd>→</kbd>, <kbd>A</kbd><kbd>D</kbd>, mouse, or drag</li>
+          <li>Land off-center to tilt a leaf and launch sideways</li>
+          <li><kbd>Space</kbd> or the Sunburst button when Dew is full</li>
+        </ul>
+        <button id="play" class="primary" type="button">Climb</button>
+        <p class="back-link"><a href="../">All games</a></p>
+      </div>
+    </div>
+
+    <div id="gameover" class="overlay hidden">
+      <div class="panel">
+        <p class="eyebrow" id="death-reason">Fell through the leaves</p>
+        <h2>Dawn fades</h2>
+        <p class="lede">You climbed <strong id="final-score">0</strong>. Best: <strong id="final-best">0</strong>.</p>
+        <button id="retry" class="primary" type="button">Climb again</button>
+        <p class="back-link"><a href="../">All games</a></p>
+      </div>
+    </div>
+
+    <button id="burst" class="burst hidden" type="button">Sunburst</button>
+
+    <script src="game.js"></script>
+  </body>
+</html>
