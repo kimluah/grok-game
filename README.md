@@ -6,7 +6,7 @@ A small collection of browser games.
 
 - [Crossy Road](crossy-road/) — hop across roads, rivers, and train tracks
 - [Dewdrop](dewdrop/) — climb a dawn garden by bouncing across living leaves
-- [Yard Rivals](cat-vs-dog/) — a cat vs dog backyard match for fish, bones, and bragging rights
+- [Cat vs. Dog: Backyard Brawl](cat-vs-dog/) — take turns throwing over the fence in a backyard artillery match
 
 ## Play locally
 
