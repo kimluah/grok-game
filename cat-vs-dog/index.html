@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Yard Rivals</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%238bc34a'/><circle cx='22' cy='34' r='12' fill='%23ffcc80'/><circle cx='42' cy='34' r='12' fill='%23a1887f'/><circle cx='18' cy='32' r='2' fill='%231b2430'/><circle cx='26' cy='32' r='2' fill='%231b2430'/><circle cx='38' cy='32' r='2' fill='%231b2430'/><circle cx='46' cy='32' r='2' fill='%231b2430'/></svg>" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Yard Rivals game canvas"></canvas>
+
+    <div id="hud" class="hud hidden">
+      <div class="hud-chip cat">
+        <span class="hud-label">Cat</span>
+        <strong id="cat-score">0</strong>
+      </div>
+      <div class="hud-chip">
+        <span class="hud-label">Time</span>
+        <strong id="timer">45</strong>
+      </div>
+      <div class="hud-chip dog">
+        <span class="hud-label">Dog</span>
+        <strong id="dog-score">0</strong>
+      </div>
+      <button id="mute" class="icon-btn" type="button">Sound on</button>
+    </div>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <p class="eyebrow">Backyard rivalry</p>
+        <h1>Yard Rivals</h1>
+        <p class="lede">Cats pounce. Dogs bark. Grab fish and bones before the other side does.</p>
+        <div class="pick">
+          <button id="pick-cat" class="pick-btn selected" type="button">Play as Cat</button>
+          <button id="pick-dog" class="pick-btn" type="button">Play as Dog</button>
+        </div>
+        <ul class="controls-help">
+          <li>Move with <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd></li>
+          <li>Jump with <kbd>↑</kbd>, <kbd>W</kbd>, or <kbd>Space</kbd></li>
+          <li>Special: <kbd>E</kbd> or the on-screen button — pounce for cats, bark for dogs</li>
+        </ul>
+        <button id="play" class="primary" type="button">Start match</button>
+        <p class="back-link"><a href="../">All games</a></p>
+      </div>
+    </div>
+
+    <div id="gameover" class="overlay hidden">
+      <div class="panel">
+        <p class="eyebrow" id="result-kicker">Match over</p>
+        <h2 id="result-title">Cat wins</h2>
+        <p class="lede">Cat <strong id="final-cat">0</strong> · Dog <strong id="final-dog">0</strong></p>
+        <div class="pick">
+          <button id="rematch-cat" class="pick-btn" type="button">Play as Cat</button>
+          <button id="rematch-dog" class="pick-btn" type="button">Play as Dog</button>
+        </div>
+        <button id="retry" class="primary" type="button">Rematch</button>
+        <p class="back-link"><a href="../">All games</a></p>
+      </div>
+    </div>
+
+    <div id="pad" class="pad hidden">
+      <button type="button" data-act="left" aria-label="Move left">◀</button>
+      <button type="button" data-act="right" aria-label="Move right">▶</button>
+      <button type="button" data-act="jump" aria-label="Jump">Jump</button>
+      <button type="button" data-act="special" aria-label="Special">Special</button>
+    </div>
+
+    <script src="game.js"></script>
+  </body>
+</html>
