@@ -2,62 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Crossy Road</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%237cb342'/><rect x='22' y='18' width='20' height='22' rx='4' fill='%23fff8e1'/><rect x='26' y='12' width='12' height='8' rx='2' fill='%23e53935'/><rect x='38' y='24' width='8' height='5' fill='%23fb8c00'/><circle cx='30' cy='26' r='2' fill='%23212121'/></svg>" />
-    <link rel="stylesheet" href="style.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grok Games</title>
+    <link rel="stylesheet" href="hub.css" />
   </head>
   <body>
-    <canvas id="game" aria-label="Crossy Road game canvas"></canvas>
-
-    <div id="hud" class="hud hidden">
-      <div class="hud-chip">
-        <span class="hud-label">Score</span>
-        <strong id="score">0</strong>
-      </div>
-      <div class="hud-chip">
-        <span class="hud-label">Best</span>
-        <strong id="best">0</strong>
-      </div>
-      <div class="hud-chip">
-        <span class="hud-label">Coins</span>
-        <strong id="coins">0</strong>
-      </div>
-      <button id="mute" class="icon-btn" type="button" aria-label="Toggle sound">Sound on</button>
-    </div>
-
-    <div id="menu" class="overlay">
-      <div class="panel">
-        <p class="eyebrow">Endless hopper</p>
-        <h1>Crossy Road</h1>
-        <p class="lede">Hop across roads, ride the logs, and keep moving before the eagle catches you.</p>
-        <ul class="controls-help">
-          <li><kbd>↑</kbd><kbd>W</kbd> hop forward</li>
-          <li><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to dodge</li>
-          <li>Swipe or use the pad on a phone</li>
-        </ul>
-        <button id="play" class="primary" type="button">Play</button>
-      </div>
-    </div>
-
-    <div id="gameover" class="overlay hidden">
-      <div class="panel">
-        <p class="eyebrow" id="death-reason">Splat</p>
-        <h2>Game over</h2>
-        <p class="lede">You reached <strong id="final-score">0</strong> hops. Best: <strong id="final-best">0</strong>.</p>
-        <button id="retry" class="primary" type="button">Hop again</button>
-      </div>
-    </div>
-
-    <div id="pad" class="pad hidden" aria-hidden="true">
-      <button type="button" data-dir="up" aria-label="Hop forward">▲</button>
-      <div class="pad-row">
-        <button type="button" data-dir="left" aria-label="Hop left">◀</button>
-        <button type="button" data-dir="down" aria-label="Hop back">▼</button>
-        <button type="button" data-dir="right" aria-label="Hop right">▶</button>
-      </div>
-    </div>
-
-    <script src="game.js"></script>
+    <main class="hub">
+      <p class="eyebrow">Browser games</p>
+      <h1>Grok Games</h1>
+      <p class="lede">Pick a game. More titles will land here as they are built.</p>
+      <a class="card" href="crossy-road/">
+        <span class="card-kicker">Endless hopper</span>
+        <strong>Crossy Road</strong>
+        <span>Hop across roads, ride logs, and stay ahead of the eagle.</span>
+      </a>
+    </main>
   </body>
 </html>

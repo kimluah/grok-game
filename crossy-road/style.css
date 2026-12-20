@@ -157,6 +157,14 @@ kbd {
   box-shadow: 0 4px 0 #c48400;
 }
 
+.back-link {
+  margin: 16px 0 0;
+}
+
+.back-link a {
+  color: var(--paper);
+}
+
 .pad {
   position: fixed;
   right: 16px;
