@@ -57,6 +57,7 @@ h1 {
 .card {
   display: grid;
   gap: 6px;
+  margin-bottom: 14px;
   padding: 22px;
   border-radius: 22px;
   background: rgba(18, 28, 22, 0.82);
